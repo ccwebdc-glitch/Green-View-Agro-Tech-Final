@@ -124,6 +124,16 @@ export default function Contact1() {
               </g>
             </svg>
 
+            {/* Contact Person */}
+            <div className="relative z-10 px-2 sm:px-3 pb-5 mb-3 border-b border-[#E3ECE1]">
+              <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#184B2A]/75 mb-1">
+                Contact Person
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#11351E]">
+                Snehasis Sarkar
+              </h2>
+            </div>
+
             {/* Three Separated Contact Rows */}
             <div className="relative z-10 flex flex-col divide-y divide-[#E3ECE1]">
               {/* Row 1: Phone */}
