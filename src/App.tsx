@@ -12,6 +12,7 @@ import Partners from "./pages/Partners";
 import Projects from "./pages/Projects";
 import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
+import Contact1 from "./pages/Contact1";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 
 function ScrollToTop() {
@@ -43,6 +44,8 @@ export default function App() {
             <Route path="/projects" element={<Projects />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/contact-1" element={<Contact1 />} />
+            <Route path="/contact1" element={<Contact1 />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />

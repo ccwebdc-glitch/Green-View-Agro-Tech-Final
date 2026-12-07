@@ -12,6 +12,7 @@ const navLinks = [
   { name: "Projects", href: "/projects" },
   { name: "Blog", href: "/blog" },
   { name: "Contact", href: "/contact" },
+  { name: "Contact 1", href: "/contact-1" },
 ];
 
 export default function Navbar() {
@@ -46,13 +47,13 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-10">
+            <div className="hidden md:flex items-center md:gap-4 lg:gap-6 xl:gap-8">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   to={link.href}
                   className={cn(
-                    "text-sm font-bold transition-all duration-300 hover:text-green-500 relative group py-2",
+                    "text-sm font-bold transition-all duration-300 hover:text-green-500 relative group py-2 whitespace-nowrap",
                     location.pathname === link.href 
                       ? "text-green-500" 
                       : "text-gray-700"
@@ -68,7 +69,7 @@ export default function Navbar() {
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Link
                   to="/contact"
-                  className="bg-green-600 text-white px-7 py-3 rounded-full text-sm font-bold hover:bg-green-500 transition-all shadow-xl shadow-green-600/30"
+                  className="bg-green-600 text-white px-7 py-3 rounded-full text-sm font-bold hover:bg-green-500 transition-all shadow-xl shadow-green-600/30 whitespace-nowrap inline-block"
                 >
                   Get Started
                 </Link>
