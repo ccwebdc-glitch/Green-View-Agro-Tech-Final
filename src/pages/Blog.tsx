@@ -1,12 +1,19 @@
 import React, { useState, useMemo } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Calendar, User, ArrowRight, Search, X, BookOpen, Clock, ChevronRight } from "lucide-react";
-import { blogPosts, BlogPost } from "../data/blogsData";
+import { blogPosts, getBlogSlug } from "../data/blogsData";
 
 export default function Blog() {
+  const { slug } = useParams<{ slug?: string }>();
+  const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+
+  const selectedPost = useMemo(() => {
+    if (!slug) return null;
+    return blogPosts.find((post) => getBlogSlug(post) === slug || String(post.id) === slug) ?? null;
+  }, [slug]);
 
   // Categories list with counts
   const categories = useMemo(() => {
@@ -323,7 +330,7 @@ export default function Blog() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.05 }}
-                  onClick={() => setSelectedPost(post)}
+                  onClick={() => navigate(`/blog/${getBlogSlug(post)}`)}
                   className="bg-white rounded-[24px] overflow-hidden border border-[#D8E6D5] shadow-sm hover:shadow-[0_12px_40px_rgba(24,75,42,0.06)] transition-all duration-300 group cursor-pointer flex flex-col h-full"
                 >
                   {/* Image container */}
@@ -392,7 +399,7 @@ export default function Blog() {
             >
               {/* Close button */}
               <button
-                onClick={() => setSelectedPost(null)}
+                onClick={() => navigate("/blog")}
                 className="absolute top-4 right-4 z-10 bg-black/50 text-white hover:bg-black/70 p-2.5 rounded-full cursor-pointer transition-colors"
                 aria-label="Close modal"
               >
@@ -448,7 +455,7 @@ export default function Blog() {
                 </div>
                 <div className="flex gap-3 w-full sm:w-auto">
                   <button
-                    onClick={() => setSelectedPost(null)}
+                    onClick={() => navigate("/blog")}
                     className="flex-1 sm:flex-initial px-6 py-3 bg-white text-[#184B2A] font-bold text-sm rounded-full border border-[#D8E6D5] cursor-pointer hover:bg-gray-50 transition-colors"
                   >
                     Close Article

@@ -43,6 +43,7 @@ export default function App() {
             <Route path="/partners" element={<Partners />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<Blog />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/contact-1" element={<Contact1 />} />
             <Route path="/contact1" element={<Contact1 />} />

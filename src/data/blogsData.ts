@@ -13,6 +13,17 @@ export interface BlogPost {
   metaDescription?: string;
 }
 
+export function getBlogSlug(post: BlogPost): string {
+  if (post.slug) {
+    return post.slug.replace(/^\/+|\/+$/g, "");
+  }
+  return post.title
+    .toLowerCase()
+    .replace(/₹/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const blogPosts: BlogPost[] = [
   {
     id: 1,
