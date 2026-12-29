@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -29,10 +29,42 @@ function ScrollToTop() {
   return null;
 }
 
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+const GA_MEASUREMENT_ID = "G-N70GWBNH5E";
+
+function PageViewTracker() {
+  const location = useLocation();
+  const lastTrackedPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    const pagePath = `${location.pathname}${location.search}`;
+    if (lastTrackedPath.current === pagePath) return;
+    lastTrackedPath.current = pagePath;
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_title: document.title,
+        page_location: window.location.href,
+        page_path: pagePath,
+        send_to: GA_MEASUREMENT_ID,
+      });
+    }
+  }, [location.pathname, location.search]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <Router>
       <ScrollToTop />
+      <PageViewTracker />
       <div className="flex flex-col min-h-screen bg-white text-gray-900 selection:bg-emerald-500 selection:text-white">
         <Navbar />
         <main className="flex-grow">
