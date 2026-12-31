@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { MapPin, ArrowRight, ShieldCheck, Sun, Grid, Droplets, CloudRain, Sprout } from "lucide-react";
+import SeoHead, { SITE_NAME, SITE_URL, buildBreadcrumbSchema } from "../components/SeoHead";
 
 interface ProjectSpecRow {
   label: string;
@@ -26,13 +28,13 @@ const projectGallery: Project[] = [
     title: "2HP Solar Water Pump System",
     location: "MOUZA - GOIDHABA, BLOCK - ANDAL, DIST - PASCHIM BARDHAMAN",
     crop: "Agricultural Irrigation",
-    area: "2HP SURFace",
+    area: "2HP Surface",
     subsidy: "Solar Power",
     category: "Solar Pumps",
     img: "https://res.cloudinary.com/dr6qj9aff/image/upload/v1784198142/a_ahzvcb.jpg",
     desc: "Successfully installed 2HP Solar Water Pump System for efficient and reliable agricultural irrigation. This system helps in reducing electricity cost and ensures uninterrupted water supply for better crop productivity.",
     specs: [
-      { label: "Capacity", value: "2HP SURFace" },
+      { label: "Capacity", value: "2HP Surface" },
       { label: "Application", value: "Agricultural Irrigation" },
       { label: "Energy Source", value: "Solar Power" }
     ]
@@ -42,13 +44,13 @@ const projectGallery: Project[] = [
     title: "5HP Solar Water Pump System",
     location: "MOUZA - BANGRAM, GP - DERIPUR, BLOCK - SAINTHIA, DIST - BIRBHUM",
     crop: "Agricultural Irrigation",
-    area: "5HP SUBMercible",
+    area: "5HP Submersible",
     subsidy: "Solar Power",
     category: "Solar Pumps",
     img: "https://res.cloudinary.com/dr6qj9aff/image/upload/v1784198452/b_e2zewl.jpg",
     desc: "Successfully installed a 5HP Solar Submersible Water Pump System to ensure efficient and uninterrupted water supply for agricultural irrigation. This solar-powered solution helps in reducing electricity dependency and supports sustainable farming practices.",
     specs: [
-      { label: "Capacity", value: "5HP SUBMercible" },
+      { label: "Capacity", value: "5HP Submersible" },
       { label: "Application", value: "Agricultural Irrigation" },
       { label: "Energy Source", value: "Solar Power" }
     ]
@@ -61,7 +63,7 @@ const projectGallery: Project[] = [
     area: "2HP SURFACE",
     subsidy: "Solar Power",
     category: "Solar Pumps",
-    img: " https://res.cloudinary.com/dr6qj9aff/image/upload/v1784198561/c_n3d9kl.jpg",
+    img: "https://res.cloudinary.com/dr6qj9aff/image/upload/v1784198561/c_n3d9kl.jpg",
     desc: "Successfully installed 2HP Surface Solar Water Pump System for reliable and cost-effective irrigation. This solar-powered solution ensures consistent water supply and reduces dependency on electricity for sustainable farming.",
     specs: [
       { label: "Capacity", value: "2HP SURFACE" },
@@ -240,8 +242,49 @@ export default function Projects() {
     ? projectGallery 
     : projectGallery.filter((p) => p.category === filter);
 
+  const solarPumpCount = projectGallery.filter((p) => p.category === "Solar Pumps").length;
+  const irrigationCount = projectGallery.filter((p) => p.category === "Irrigation").length;
+  const polyhouseCount = projectGallery.filter((p) => p.category === "Polyhouse").length;
+
+  const projectsJsonLd = useMemo(
+    () => [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: `Completed Projects | ${SITE_NAME}`,
+        url: `${SITE_URL}/projects`,
+        description:
+          "Completed solar water pump, drip irrigation, sprinkler, raingun, and polyhouse installations across Birbhum, Bankura, Paschim Bardhaman, and Purba Medinipur in West Bengal.",
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: projectGallery.length,
+          itemListElement: projectGallery.map((p, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: `${p.title.trim()} – ${p.location}`,
+            description: p.desc,
+            image: p.img.trim(),
+          })),
+        },
+      },
+      buildBreadcrumbSchema([
+        { name: "Home", path: "/" },
+        { name: "Projects", path: "/projects" },
+      ]),
+    ],
+    []
+  );
+
   return (
     <div className="pt-20 bg-[#fafbfa]">
+      <SeoHead
+        title="Completed Projects in West Bengal | Green View Agro Tech"
+        description="Explore completed solar water pumps, drip & sprinkler irrigation, raingun, and polyhouse installations across Birbhum, Bankura, Paschim Bardhaman & Purba Medinipur."
+        canonicalPath="/projects"
+        keywords="solar pump projects West Bengal, drip irrigation Birbhum, polyhouse Bankura, Green View Agro Tech completed projects"
+        ogImage={projectGallery[0].img.trim()}
+        jsonLd={projectsJsonLd}
+      />
       {/* Page Header */}
       <section className="bg-gradient-to-r from-green-900 to-emerald-950 text-white py-24 relative overflow-hidden">
         <div className="absolute inset-0 opacity-15 mix-blend-overlay pointer-events-none">
@@ -293,6 +336,14 @@ export default function Projects() {
       {/* Projects Grid Display */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight">
+              Completed Installations Across West Bengal
+            </h2>
+            <p className="text-gray-600 text-sm sm:text-base mt-2">
+              Showing {filteredProjects.length} documented {filter === "All" ? "agricultural and solar" : filter.toLowerCase()} installations across Paschim Bardhaman, Birbhum, Bankura, and Purba Medinipur.
+            </p>
+          </div>
           <motion.div 
             layout 
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
@@ -312,7 +363,7 @@ export default function Projects() {
                   <div className="h-56 sm:h-64 relative overflow-hidden bg-gray-50 shrink-0">
                     <img 
                       src={project.img.trim()} 
-                      alt={project.title} 
+                      alt={`${project.title.trim()} – ${project.category} installation at ${project.location}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       referrerPolicy="no-referrer"
                     />
@@ -415,7 +466,7 @@ export default function Projects() {
               <div className="h-48 sm:h-56 relative overflow-hidden bg-gray-50 shrink-0">
                 <img 
                   src={selectedProject.img.trim()} 
-                  alt={selectedProject.title} 
+                  alt={`${selectedProject.title.trim()} – ${selectedProject.category} installation at ${selectedProject.location}`} 
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
@@ -489,6 +540,85 @@ export default function Projects() {
         )}
       </AnimatePresence>
 
+      {/* Portfolio Overview & Internal Links */}
+      <section className="py-12 bg-white border-t border-gray-150">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight">
+              Explore Solutions Behind These Projects
+            </h2>
+            <p className="text-gray-600 text-sm sm:text-base mt-2">
+              This portfolio documents {solarPumpCount} solar water pump systems, {irrigationCount} micro-irrigation installations, and {polyhouseCount} polyhouse structures installed across West Bengal districts.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              to="/services?tab=solar"
+              className="p-5 rounded-2xl border border-gray-150 bg-[#fafbfa] hover:border-green-300 hover:bg-green-50/40 transition-all group"
+            >
+              <h3 className="font-extrabold text-gray-950 text-sm group-hover:text-green-800 flex items-center justify-between">
+                <span>Solar Water Pumps</span>
+                <ArrowRight className="w-4 h-4 text-green-700" />
+              </h3>
+              <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                {solarPumpCount} documented surface & submersible installations in Andal, Sainthia, Nalhati-II, Durgapur–Faridpur, and Kolaghat.
+              </p>
+            </Link>
+            <Link
+              to="/services?tab=irrigation"
+              className="p-5 rounded-2xl border border-gray-150 bg-[#fafbfa] hover:border-green-300 hover:bg-green-50/40 transition-all group"
+            >
+              <h3 className="font-extrabold text-gray-950 text-sm group-hover:text-green-800 flex items-center justify-between">
+                <span>Drip & Sprinkler Systems</span>
+                <ArrowRight className="w-4 h-4 text-green-700" />
+              </h3>
+              <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                {irrigationCount} documented drip, 75 mm portable sprinkler, and raingun installations across Birbhum.
+              </p>
+            </Link>
+            <Link
+              to="/services?tab=polyhouse"
+              className="p-5 rounded-2xl border border-gray-150 bg-[#fafbfa] hover:border-green-300 hover:bg-green-50/40 transition-all group"
+            >
+              <h3 className="font-extrabold text-gray-950 text-sm group-hover:text-green-800 flex items-center justify-between">
+                <span>Polyhouse Construction</span>
+                <ArrowRight className="w-4 h-4 text-green-700" />
+              </h3>
+              <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                {polyhouseCount} documented protected-cultivation structures in Birbhum and Bankura.
+              </p>
+            </Link>
+            <Link
+              to="/services?tab=pmsuryaghar"
+              className="p-5 rounded-2xl border border-gray-150 bg-[#fafbfa] hover:border-green-300 hover:bg-green-50/40 transition-all group"
+            >
+              <h3 className="font-extrabold text-gray-950 text-sm group-hover:text-green-800 flex items-center justify-between">
+                <span>PM Surya Ghar Solar</span>
+                <ArrowRight className="w-4 h-4 text-green-700" />
+              </h3>
+              <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                Residential rooftop solar design, WBSEDCL/CESC approvals, and subsidy support.
+              </p>
+            </Link>
+          </div>
+          <div className="mt-6 text-center text-sm text-gray-600">
+            Looking for practical sizing and subsidy guides? Read our{" "}
+            <Link to="/blog/solar-water-pumps-cutting-irrigation-bills-to-zero" className="font-bold text-green-800 underline hover:text-green-600">
+              Solar Water Pumps Guide
+            </Link>
+            ,{" "}
+            <Link to="/blog/drip-vs-sprinkler-irrigation" className="font-bold text-green-800 underline hover:text-green-600">
+              Drip vs Sprinkler Comparison
+            </Link>
+            , or{" "}
+            <Link to="/contact" className="font-bold text-green-800 underline hover:text-green-600">
+              book a free site survey
+            </Link>
+            .
+          </div>
+        </div>
+      </section>
+
       {/* Sourcing Promise info box */}
       <section className="py-16 bg-[#fafbfa]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center bg-white border border-gray-150 p-8 sm:p-12 rounded-3.5xl space-y-4">
@@ -496,7 +626,7 @@ export default function Projects() {
           <p className="text-gray-650 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
             We hold extensive lists of completed project references across nearly all West Bengal blocks and districts. Reach our local coordination team on WhatsApp to see live videos or local site permissions!
           </p>
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
             <a 
               href="https://wa.me/917384854555" 
               target="_blank" 
@@ -505,6 +635,12 @@ export default function Projects() {
             >
               Request Custom Case Studies
             </a>
+            <Link
+              to="/contact"
+              className="bg-white hover:bg-green-50 text-green-800 border border-green-200 font-extrabold py-3.5 px-8 rounded-2xl text-sm transition-colors inline-block"
+            >
+              Book a Site Visit
+            </Link>
           </div>
         </div>
       </section>

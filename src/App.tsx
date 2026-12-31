@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "r
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import { WhatsAppButton } from "./components/WhatsAppButton";
+import SeoHead, { buildBreadcrumbSchema } from "./components/SeoHead";
 
 // Pages
 import Home from "./pages/Home";
@@ -60,10 +61,90 @@ function PageViewTracker() {
   return null;
 }
 
+function RouteSeoManager() {
+  const { pathname } = useLocation();
+
+  // Projects and Blog pages manage their own dedicated SeoHead metadata & JSON-LD
+  if (pathname === "/projects" || pathname === "/blog" || pathname.startsWith("/blog/")) {
+    return null;
+  }
+
+  switch (pathname) {
+    case "/":
+      return (
+        <SeoHead
+          title="Green View Agro Tech – Solar, Irrigation & Polyhouse Solutions in West Bengal"
+          description="Green View Agro Tech delivers PM Surya Ghar rooftop solar, PM-KUSUM solar water pumps, drip irrigation, and polyhouse solutions across West Bengal."
+          canonicalPath="/"
+          keywords="Green View Agro Tech, PM Surya Ghar West Bengal, solar water pump, drip irrigation, polyhouse West Bengal"
+        />
+      );
+    case "/about":
+      return (
+        <SeoHead
+          title="About Us | Green View Agro Tech – West Bengal"
+          description="Learn about Green View Agro Tech's mission, engineering team, and agricultural & rooftop solar work serving farmers and homeowners across West Bengal."
+          canonicalPath="/about"
+          jsonLd={[buildBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])]}
+        />
+      );
+    case "/services":
+      return (
+        <SeoHead
+          title="Solar, Drip Irrigation & Polyhouse Services | Green View Agro Tech"
+          description="Explore PM Surya Ghar rooftop solar, PM-KUSUM solar water pumps, drip & sprinkler irrigation, and commercial polyhouse construction across West Bengal."
+          canonicalPath="/services"
+          keywords="PM Surya Ghar service West Bengal, solar pump installation, drip irrigation design, polyhouse construction"
+          jsonLd={[buildBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])]}
+        />
+      );
+    case "/partners":
+      return (
+        <SeoHead
+          title="Authorized Brand Partners | Green View Agro Tech"
+          description="See the solar panel, inverter, pump, and irrigation manufacturers partnered with Green View Agro Tech for certified installations in West Bengal."
+          canonicalPath="/partners"
+          jsonLd={[buildBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Partners", path: "/partners" }])]}
+        />
+      );
+    case "/contact":
+      return (
+        <SeoHead
+          title="Contact & Free Site Survey | Green View Agro Tech"
+          description="Contact Green View Agro Tech in Khandra, Suri, or Bhatar for a free site survey on PM Surya Ghar rooftop solar, solar pumps, drip irrigation, or polyhouses."
+          canonicalPath="/contact"
+          jsonLd={[buildBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])]}
+        />
+      );
+    case "/contact-1":
+    case "/contact1":
+      return (
+        <SeoHead
+          title="Direct Contact | Green View Agro Tech"
+          description="Direct contact card for Green View Agro Tech."
+          canonicalPath="/contact"
+          robots="noindex, follow"
+        />
+      );
+    case "/privacy-policy":
+      return (
+        <SeoHead
+          title="Privacy Policy | Green View Agro Tech"
+          description="Read the privacy policy and data protection practices of Green View Agro Tech."
+          canonicalPath="/privacy-policy"
+          jsonLd={[buildBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Privacy Policy", path: "/privacy-policy" }])]}
+        />
+      );
+    default:
+      return null;
+  }
+}
+
 export default function App() {
   return (
     <Router>
       <ScrollToTop />
+      <RouteSeoManager />
       <PageViewTracker />
       <div className="flex flex-col min-h-screen bg-white text-gray-900 selection:bg-emerald-500 selection:text-white">
         <Navbar />
